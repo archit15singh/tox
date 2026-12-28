@@ -1,0 +1,2 @@
+checked ROOT: HandledError| factor group list items must be strings, got bool
+

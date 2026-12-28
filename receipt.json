@@ -1,0 +1,180 @@
+{
+  "base": "9b921f9cf49d0760f2b0281d2c639dd11ae9b79d",
+  "candidate": "37b491a928f5f03af20013b04423547cfee3b695",
+  "contract_sha256": "f3cacfcdc11713101a3e83068e3276e540a749e2e2dc75c0428e850eb51d9a34",
+  "regression_paths": [
+    "tests/config/loader/toml/test__product.py"
+  ],
+  "command": [
+    "bash",
+    "-ec",
+    "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython -m pytest -q -p no:cacheprovider --tb=short tests/config/loader/toml/test__product.py -k env-base-flat 2>&1 | sed -E 's@/Users/[^ ]+@HOME@g;s@/private/var/folders/[^ ]+@TEMP@g;s@/var/folders/[^ ]+@TEMP@g' "
+  ],
+  "before": {
+    "exit": 1,
+    "expected_exit": 1,
+    "signal": "2 failed",
+    "signal_observed": true,
+    "log": "before.log",
+    "log_sha256": "59d4a1dac8b25cb900dbeddd5ff543e7fdca6e1dd2d84de46bed9d080891124b",
+    "passed": true
+  },
+  "after": {
+    "exit": 0,
+    "expected_exit": 0,
+    "signal": "2 passed",
+    "signal_observed": true,
+    "log": "after.log",
+    "log_sha256": "22691e0b0f0893145432d9055c92056cc243a1ffc6cf97265ecd4ac0e55b60b2",
+    "passed": true
+  },
+  "readiness": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "live_entrypoint": "tox list with flat env_base factors",
+    "setup": {
+      "baseline": {
+        "exit": 0,
+        "expected_exit": 0,
+        "signal": "source verified",
+        "signal_observed": true,
+        "log": "baseline-setup.log",
+        "log_sha256": "ec9d08142ab808fa23d49c1f318e47dca679a1ad406b83be4a53c209e6a59515",
+        "passed": true,
+        "name": "Build wheel and verify source location",
+        "command": [
+          "bash",
+          "-ec",
+          "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython -m hatchling build -t wheel >/dev/null 2>&1\npython -c 'import pathlib,tox; assert pathlib.Path(tox.__file__).resolve()==pathlib.Path(\"src/tox/__init__.py\").resolve();print(\"source verified\")'"
+        ]
+      },
+      "candidate": {
+        "exit": 0,
+        "expected_exit": 0,
+        "signal": "source verified",
+        "signal_observed": true,
+        "log": "candidate-setup.log",
+        "log_sha256": "ec9d08142ab808fa23d49c1f318e47dca679a1ad406b83be4a53c209e6a59515",
+        "passed": true,
+        "name": "Build wheel and verify source location",
+        "command": [
+          "bash",
+          "-ec",
+          "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython -m hatchling build -t wheel >/dev/null 2>&1\npython -c 'import pathlib,tox; assert pathlib.Path(tox.__file__).resolve()==pathlib.Path(\"src/tox/__init__.py\").resolve();print(\"source verified\")'"
+        ]
+      }
+    },
+    "controls": {
+      "baseline": [
+        {
+          "exit": 0,
+          "expected_exit": 0,
+          "signal": "checked",
+          "signal_observed": true,
+          "log": "baseline-control-1.log",
+          "log_sha256": "3b8829fa99b5f117b7e340b0ab14145d8763f4dfdd72f0bb45901709d68316c6",
+          "passed": true,
+          "name": "String list",
+          "command": [
+            "bash",
+            "-ec",
+            "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython - <<'END'\nimport pathlib,tempfile,subprocess,sys\nwith tempfile.TemporaryDirectory() as d:\n pathlib.Path(d,'tox.toml').write_text('[env_base.task]\\nfactors = '+'[\"lint\",\"test\"]'+'\\npackage = \"skip\"\\n')\n x=subprocess.run([sys.executable,'-m','tox','list','--no-desc'],cwd=d,text=True,capture_output=True)\n assert (x.returncode,x.stdout.splitlines(),x.stderr)==(0,['py', 'task-lint', 'task-test'],''), x\n print('checked',x.stdout)\nEND"
+          ]
+        },
+        {
+          "exit": 0,
+          "expected_exit": 0,
+          "signal": "checked",
+          "signal_observed": true,
+          "log": "baseline-control-2.log",
+          "log_sha256": "f9a97a8b7ce8df2b579e545c727d07e193bac7c5e037224b0a6e8a8fc10676d1",
+          "passed": true,
+          "name": "Quoted integer and boolean",
+          "command": [
+            "bash",
+            "-ec",
+            "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython - <<'END'\nimport pathlib,tempfile,subprocess,sys\nwith tempfile.TemporaryDirectory() as d:\n pathlib.Path(d,'tox.toml').write_text('[env_base.task]\\nfactors = '+'[\"42\",\"true\"]'+'\\npackage = \"skip\"\\n')\n x=subprocess.run([sys.executable,'-m','tox','list','--no-desc'],cwd=d,text=True,capture_output=True)\n assert (x.returncode,x.stdout.splitlines(),x.stderr)==(0,['py', 'task-42', 'task-true'],''), x\n print('checked',x.stdout)\nEND"
+          ]
+        },
+        {
+          "exit": 0,
+          "expected_exit": 0,
+          "signal": "checked",
+          "signal_observed": true,
+          "log": "baseline-control-3.log",
+          "log_sha256": "1c013a51587d196cec810b512b3e9654e6d3db019d5ed4e8f0506848a741dea8",
+          "passed": true,
+          "name": "Nested boolean",
+          "command": [
+            "bash",
+            "-ec",
+            "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython - <<'END'\nimport pathlib,tempfile,subprocess,sys\nwith tempfile.TemporaryDirectory() as d:\n pathlib.Path(d,'tox.toml').write_text('[env_base.task]\\nfactors = '+'[[\"lint\",true]]'+'\\npackage = \"skip\"\\n')\n x=subprocess.run([sys.executable,'-m','tox','list','--no-desc'],cwd=d,text=True,capture_output=True)\n assert (x.returncode,x.stdout.splitlines(),x.stderr)==(254,['ROOT: HandledError| factor group list items must be strings, got bool'],''), x\n print('checked',x.stdout)\nEND"
+          ]
+        }
+      ],
+      "candidate": [
+        {
+          "exit": 0,
+          "expected_exit": 0,
+          "signal": "checked",
+          "signal_observed": true,
+          "log": "candidate-control-1.log",
+          "log_sha256": "3b8829fa99b5f117b7e340b0ab14145d8763f4dfdd72f0bb45901709d68316c6",
+          "passed": true,
+          "name": "String list",
+          "command": [
+            "bash",
+            "-ec",
+            "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython - <<'END'\nimport pathlib,tempfile,subprocess,sys\nwith tempfile.TemporaryDirectory() as d:\n pathlib.Path(d,'tox.toml').write_text('[env_base.task]\\nfactors = '+'[\"lint\",\"test\"]'+'\\npackage = \"skip\"\\n')\n x=subprocess.run([sys.executable,'-m','tox','list','--no-desc'],cwd=d,text=True,capture_output=True)\n assert (x.returncode,x.stdout.splitlines(),x.stderr)==(0,['py', 'task-lint', 'task-test'],''), x\n print('checked',x.stdout)\nEND"
+          ]
+        },
+        {
+          "exit": 0,
+          "expected_exit": 0,
+          "signal": "checked",
+          "signal_observed": true,
+          "log": "candidate-control-2.log",
+          "log_sha256": "f9a97a8b7ce8df2b579e545c727d07e193bac7c5e037224b0a6e8a8fc10676d1",
+          "passed": true,
+          "name": "Quoted integer and boolean",
+          "command": [
+            "bash",
+            "-ec",
+            "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython - <<'END'\nimport pathlib,tempfile,subprocess,sys\nwith tempfile.TemporaryDirectory() as d:\n pathlib.Path(d,'tox.toml').write_text('[env_base.task]\\nfactors = '+'[\"42\",\"true\"]'+'\\npackage = \"skip\"\\n')\n x=subprocess.run([sys.executable,'-m','tox','list','--no-desc'],cwd=d,text=True,capture_output=True)\n assert (x.returncode,x.stdout.splitlines(),x.stderr)==(0,['py', 'task-42', 'task-true'],''), x\n print('checked',x.stdout)\nEND"
+          ]
+        },
+        {
+          "exit": 0,
+          "expected_exit": 0,
+          "signal": "checked",
+          "signal_observed": true,
+          "log": "candidate-control-3.log",
+          "log_sha256": "1c013a51587d196cec810b512b3e9654e6d3db019d5ed4e8f0506848a741dea8",
+          "passed": true,
+          "name": "Nested boolean",
+          "command": [
+            "bash",
+            "-ec",
+            "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython - <<'END'\nimport pathlib,tempfile,subprocess,sys\nwith tempfile.TemporaryDirectory() as d:\n pathlib.Path(d,'tox.toml').write_text('[env_base.task]\\nfactors = '+'[[\"lint\",true]]'+'\\npackage = \"skip\"\\n')\n x=subprocess.run([sys.executable,'-m','tox','list','--no-desc'],cwd=d,text=True,capture_output=True)\n assert (x.returncode,x.stdout.splitlines(),x.stderr)==(254,['ROOT: HandledError| factor group list items must be strings, got bool'],''), x\n print('checked',x.stdout)\nEND"
+          ]
+        }
+      ]
+    },
+    "suite": {
+      "exit": 0,
+      "expected_exit": 0,
+      "signal": "passed",
+      "signal_observed": true,
+      "log": "suite.log",
+      "log_sha256": "c630c3b545603261931c8586733880accb2a28256703e3b0a9c78aa98b0bab44",
+      "passed": true,
+      "name": "TOML loader and config source",
+      "command": [
+        "bash",
+        "-ec",
+        "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython -m pytest -q -p no:cacheprovider --tb=short tests/config/loader/toml tests/config/source 2>&1 | sed -E 's@/Users/[^ ]+@HOME@g;s@/private/var/folders/[^ ]+@TEMP@g;s@/var/folders/[^ ]+@TEMP@g' "
+      ]
+    },
+    "exclusions": {}
+  },
+  "verdict": "verified"
+}

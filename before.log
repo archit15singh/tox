@@ -1,0 +1,41 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_toml_invalid_factor_group_reports_handled_error[env-base-flat-bool] ___
+tests/config/loader/toml/test__product.py:247: in test_toml_invalid_factor_group_reports_handled_error
+    outcome.assert_failed(code=-2)
+src/tox/pytest.py:515: in assert_failed
+    assert status_match, f"should be {code}, got {self}"  # ruff:ignore[assert]  # invariant, narrows type
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: should be -2, got code: 0
+E     cmd: HOME -m tox l
+E     cwd: TEMP
+E     standard output
+E     default environments:
+E     py        -> [no description]
+E     
+E     additional environments:
+E     task-lint -> [no description]
+E     task-True -> [no description]
+E     
+E   assert False
+___ test_toml_invalid_factor_group_reports_handled_error[env-base-flat-int] ____
+tests/config/loader/toml/test__product.py:247: in test_toml_invalid_factor_group_reports_handled_error
+    outcome.assert_failed(code=-2)
+src/tox/pytest.py:515: in assert_failed
+    assert status_match, f"should be {code}, got {self}"  # ruff:ignore[assert]  # invariant, narrows type
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: should be -2, got code: 0
+E     cmd: HOME -m tox l
+E     cwd: TEMP
+E     standard output
+E     default environments:
+E     py      -> [no description]
+E     
+E     additional environments:
+E     task-42 -> [no description]
+E     
+E   assert False
+=========================== short test summary info ============================
+FAILED tests/config/loader/toml/test__product.py::test_toml_invalid_factor_group_reports_handled_error[env-base-flat-bool]
+FAILED tests/config/loader/toml/test__product.py::test_toml_invalid_factor_group_reports_handled_error[env-base-flat-int]
+2 failed, 89 deselected in 0.36s

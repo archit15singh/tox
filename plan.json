@@ -1,0 +1,81 @@
+{
+  "base": "9b921f9cf49d0760f2b0281d2c639dd11ae9b79d",
+  "candidate": "37b491a928f5f03af20013b04423547cfee3b695",
+  "allowed_paths": [
+    "docs/changelog/flat-factor-types.bugfix.rst",
+    "docs/reference/config.rst",
+    "src/tox/config/source/toml_pyproject.py",
+    "tests/config/loader/toml/test__product.py"
+  ],
+  "regression_paths": [
+    "tests/config/loader/toml/test__product.py"
+  ],
+  "command": [
+    "bash",
+    "-ec",
+    "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython -m pytest -q -p no:cacheprovider --tb=short tests/config/loader/toml/test__product.py -k env-base-flat 2>&1 | sed -E 's@/Users/[^ ]+@HOME@g;s@/private/var/folders/[^ ]+@TEMP@g;s@/var/folders/[^ ]+@TEMP@g' "
+  ],
+  "timeout_seconds": 240,
+  "before": {
+    "exit": 1,
+    "contains": "2 failed"
+  },
+  "after": {
+    "exit": 0,
+    "contains": "2 passed"
+  },
+  "readiness": {
+    "live_entrypoint": "tox list with flat env_base factors",
+    "setup": {
+      "name": "Build wheel and verify source location",
+      "command": [
+        "bash",
+        "-ec",
+        "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython -m hatchling build -t wheel >/dev/null 2>&1\npython -c 'import pathlib,tox; assert pathlib.Path(tox.__file__).resolve()==pathlib.Path(\"src/tox/__init__.py\").resolve();print(\"source verified\")'"
+      ],
+      "contains": "source verified"
+    },
+    "controls": [
+      {
+        "kind": "normal",
+        "name": "String list",
+        "command": [
+          "bash",
+          "-ec",
+          "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython - <<'END'\nimport pathlib,tempfile,subprocess,sys\nwith tempfile.TemporaryDirectory() as d:\n pathlib.Path(d,'tox.toml').write_text('[env_base.task]\\nfactors = '+'[\"lint\",\"test\"]'+'\\npackage = \"skip\"\\n')\n x=subprocess.run([sys.executable,'-m','tox','list','--no-desc'],cwd=d,text=True,capture_output=True)\n assert (x.returncode,x.stdout.splitlines(),x.stderr)==(0,['py', 'task-lint', 'task-test'],''), x\n print('checked',x.stdout)\nEND"
+        ],
+        "contains": "checked"
+      },
+      {
+        "kind": "boundary",
+        "name": "Quoted integer and boolean",
+        "command": [
+          "bash",
+          "-ec",
+          "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython - <<'END'\nimport pathlib,tempfile,subprocess,sys\nwith tempfile.TemporaryDirectory() as d:\n pathlib.Path(d,'tox.toml').write_text('[env_base.task]\\nfactors = '+'[\"42\",\"true\"]'+'\\npackage = \"skip\"\\n')\n x=subprocess.run([sys.executable,'-m','tox','list','--no-desc'],cwd=d,text=True,capture_output=True)\n assert (x.returncode,x.stdout.splitlines(),x.stderr)==(0,['py', 'task-42', 'task-true'],''), x\n print('checked',x.stdout)\nEND"
+        ],
+        "contains": "checked"
+      },
+      {
+        "kind": "failure",
+        "name": "Nested boolean",
+        "command": [
+          "bash",
+          "-ec",
+          "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython - <<'END'\nimport pathlib,tempfile,subprocess,sys\nwith tempfile.TemporaryDirectory() as d:\n pathlib.Path(d,'tox.toml').write_text('[env_base.task]\\nfactors = '+'[[\"lint\",true]]'+'\\npackage = \"skip\"\\n')\n x=subprocess.run([sys.executable,'-m','tox','list','--no-desc'],cwd=d,text=True,capture_output=True)\n assert (x.returncode,x.stdout.splitlines(),x.stderr)==(254,['ROOT: HandledError| factor group list items must be strings, got bool'],''), x\n print('checked',x.stdout)\nEND"
+        ],
+        "contains": "checked"
+      }
+    ],
+    "exclusions": {},
+    "suite": {
+      "name": "TOML loader and config source",
+      "command": [
+        "bash",
+        "-ec",
+        "set -o pipefail\nexport PYTHONPATH=\"$PWD/src\" PYTHONDONTWRITEBYTECODE=1\npython -m pytest -q -p no:cacheprovider --tb=short tests/config/loader/toml tests/config/source 2>&1 | sed -E 's@/Users/[^ ]+@HOME@g;s@/private/var/folders/[^ ]+@TEMP@g;s@/var/folders/[^ ]+@TEMP@g' "
+      ],
+      "contains": "passed"
+    }
+  }
+}
